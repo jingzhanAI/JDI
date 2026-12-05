@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport"
+          content="width=device-width,initial-scale=1">
+    <title>JDI | Judicial Data Intelligence</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+
+<body>
+
+<header>
+    <h1>JDI | Judicial Data Intelligence</h1>
+    <p>Judicial Data Quality & Intelligent Reporting</p>
+    <small>Independent portfolio prototype</small>
+</header>
+
+<nav>
+    <a href="#upload">Data Upload</a>
+    <a href="#dashboard">Dashboard</a>
+    <a href="#quality">Data Quality</a>
+    <a href="#provenance">Data Provenance</a>
+    <a href="/docs" target="_blank" rel="noopener">API Docs</a>
+</nav>
+
+<main>
+
+<section class="panel" id="upload">
+
+    <h2>Upload Court Activity Data</h2>
+
+    <small>
+        Supported formats: CSV, TSV, XLSX, XLS.
+        Required columns: county, month, filed, disposed.
+        Maximum file size: 10 MB.
+    </small>
+
+    <form id="upload-form">
+
+        <label for="file">Select CSV or Excel File</label>
+
+        <input type="file"
+               id="file"
+               name="file"
+               accept=".csv,.tsv,.xlsx,.xls"
+               required>
+
+        <small>
+            Required columns: county, month, filed, disposed.
+            Maximum file size: 10 MB.
+        </small>
+
+        <label for="data-source">Data Source</label>
+
+        <input type="text"
+               id="data-source"
+               name="source"
+               placeholder="Enter the actual data source"
+               maxlength="300"
+               required>
+
+        <button type="submit" id="upload-button">
+            Upload & Run Pipeline
+        </button>
+
+    </form>
+
+    <p id="upload-status" role="status"></p>
+
+</section>
+
+<section id="dashboard">
+
+    <h2>Judicial Activity Dashboard</h2>
+
+    <p id="source"></p>
+
+    <div id="metrics">
+
+        <div class="metric">
+            <span>Total Filed</span>
+            <strong id="total-filed">0</strong>
+        </div>
+
+        <div class="metric">
+            <span>Total Disposed</span>
+            <strong id="total-disposed">0</strong>
+        </div>
+
+        <div class="metric">
+            <span>Flagged Observations</span>
+            <strong id="total-flags">0</strong>
+        </div>
+
+        <div class="metric">
+            <span>Total Records</span>
+            <strong id="total-records">0</strong>
+        </div>
+
+    </div>
+
+</section>
+
+<section class="panel" id="quality">
+
+    <h2>Flagged Observations</h2>
+
+    <p>
+        Flags require investigation;
+        they do not establish errors.
+    </p>
+
+    <table>
+        <thead>
+            <tr>
+                <th>County</th>
+                <th>Month</th>
+                <th>Z-score</th>
+            </tr>
+        </thead>
+        <tbody id="flags"></tbody>
+    </table>
+
+</section>
+
+<section class="panel">
+
+    <h2>Case Activity</h2>
+
+    <table>
+        <thead>
+            <tr>
+                <th>County</th>
+                <th>Month</th>
+                <th>Filed</th>
+                <th>Disposed</th>
+            </tr>
+        </thead>
+        <tbody id="records"></tbody>
+    </table>
+
+</section>
+
+<section class="panel" id="provenance">
+
+    <h2>Data Provenance</h2>
+
+    <p id="filename"></p>
+    <p id="timestamp"></p>
+    <p id="version"></p>
+    <p id="checksum"></p>
+
+</section>
+
+</main>
+
+<footer>
+    JDI | Independent Judicial Data Intelligence Prototype
+</footer>
+
+<script src="/app.js"></script>
+
+</body>
+</html>
