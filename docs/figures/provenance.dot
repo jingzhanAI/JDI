@@ -1,0 +1,1 @@
+digraph G {rankdir=LR; node [shape=box,style="rounded,filled",fillcolor="#E8F6F3",fontname="Helvetica"]; a [label="Source URL / export"]; b [label="Raw file / SHA-256"]; c [label="Validation / mapping"]; d [label="Pipeline run / code version"]; e [label="Stored records / flags"]; a -> b -> c -> d -> e;}

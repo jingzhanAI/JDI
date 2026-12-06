@@ -13,6 +13,10 @@ from decimal import Decimal, InvalidOperation
 
 from ml.detection import historical_z
 
+from pipeline.adapters.oca_performance import is_oca_schema
+from pipeline.oca_ingest import ingest_oca
+
+
 
 SUPPORTED_EXTENSIONS = {".csv", ".tsv", ".xlsx", ".xls"}
 
@@ -146,7 +150,7 @@ def read_csv(path):
                 "of columns."
             )
 
-        rows.append(dict(zip(columns, values)))
+        rows.append({**dict(zip(columns, values)), "__source_row__": line_number})
 
     return rows
 
@@ -193,12 +197,14 @@ def read_excel(path):
     print(f"Excel rows: {len(df)}")
 
     rows = df.to_dict(orient="records")
+    for index, row in zip(df.index, rows):
+        row["__source_row__"] = int(index) + 1
 
     return [
         row for row in rows
         if any(
             not is_missing(v)
-            for v in row.values()
+            for k, v in row.items() if k != "__source_row__"
         )
     ]
 
@@ -474,6 +480,15 @@ def ingest(path, source):
     # Read and validate input
 
     raw_rows = read_data(path)
+
+    if not raw_rows:
+        raise ValueError("Empty input.")
+
+    if is_oca_schema(raw_rows[0].keys()):
+        print("Detected schema: OCA Court Performance")
+        return ingest_oca(path, source, digest, raw_rows)
+
+    print("Detected schema: Monthly Court Activity")
     rows = validate(raw_rows)
 
     Base.metadata.create_all(engine)
