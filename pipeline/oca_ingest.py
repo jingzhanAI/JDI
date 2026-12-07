@@ -3,6 +3,7 @@ from datetime import datetime, timezone
 
 from pipeline.adapters.oca_performance import transform
 from pipeline.quality import check_record, check_duplicates
+from intelligence.persistence import persist_validation
 
 
 def ingest_oca(path, source, digest, raw_rows):
@@ -81,7 +82,18 @@ def ingest_oca(path, source, digest, raw_rows):
 
                 flag_count += 1
 
+        # Automatically generate statistical intelligence.
+        validation = persist_validation(db, run.id)
+
+        report_id = validation.id
+        investigation_count = validation.report_json[
+            "decision_support"
+        ]["investigation_records"]
+
+
     return (
         f"Imported {len(records)} OCA records; "
-        f"{flag_count} quality and lineage flags"
+        f"{flag_count} quality and lineage flags; "
+        f"validation report {report_id}; "
+        f"{investigation_count} investigation items"
     )

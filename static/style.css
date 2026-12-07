@@ -163,3 +163,128 @@ footer {
     padding: 24px;
     color: #64748b;
 }
+
+html {
+    scroll-behavior: smooth;
+}
+
+main {
+    max-width: 1500px;
+}
+
+select {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #bdcbd8;
+    border-radius: 6px;
+    background: #fafcfe;
+    color: #17324d;
+    font: inherit;
+}
+
+.stat-grid {
+    display: grid;
+    grid-template-columns:
+        repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+    margin: 20px 0;
+}
+
+.stat-grid .metric {
+    background: #f4f7fa;
+}
+
+.stat-grid .metric strong {
+    font-size: 24px;
+    overflow-wrap: anywhere;
+}
+
+.metric {
+    box-shadow: 0 2px 6px rgba(23, 50, 77, 0.06);
+}
+
+.metric strong {
+    font-variant-numeric: tabular-nums;
+}
+
+.bar-item {
+    margin: 16px 0;
+}
+
+.bar-label {
+    margin-bottom: 8px;
+    font-weight: 600;
+}
+
+.bar-track {
+    height: 20px;
+    background: #edf2f7;
+    border-radius: 5px;
+    overflow: hidden;
+}
+
+.bar-fill {
+    height: 100%;
+    border-radius: 5px;
+    transition: width 0.3s ease;
+}
+
+.table-scroll {
+    overflow-x: auto;
+}
+
+#investigations table {
+    min-width: 1250px;
+    font-size: 14px;
+}
+
+tbody tr:hover {
+    background: #f4f7fa;
+}
+
+th {
+    text-transform: capitalize;
+    font-size: 13px;
+}
+
+td {
+    vertical-align: top;
+}
+
+#source {
+    overflow-wrap: anywhere;
+}
+
+#high-count {
+    color: #b94c48;
+}
+
+#limitations,
+#assumptions {
+    color: #52677b;
+    line-height: 1.7;
+}
+
+#method-results,
+#field-statistics,
+#missing-patterns {
+    overflow-x: auto;
+}
+
+@media (max-width: 600px) {
+    main {
+        padding: 12px;
+    }
+
+    header {
+        padding: 20px;
+    }
+
+    .panel {
+        padding: 16px;
+    }
+
+    .metric strong {
+        font-size: 26px;
+    }
+}

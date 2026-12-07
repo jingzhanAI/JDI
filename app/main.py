@@ -9,6 +9,7 @@ from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from app.database import Base, engine, SessionLocal
 from app.models import Activity, Anomaly, PipelineRun
 from pipeline.ingest import ingest
+from app.routes.intelligence import router as intelligence_router
 
 MAX_FILE_SIZE = 10 * 1024 * 1024
 
@@ -20,6 +21,8 @@ async def lifespan(app):
 
 
 app = FastAPI(title="JDI", lifespan=lifespan)
+
+app.include_router(intelligence_router)
 
 
 @app.get("/api/health")

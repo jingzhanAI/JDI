@@ -7,146 +7,220 @@
     <title>JDI | Judicial Data Intelligence</title>
     <link rel="stylesheet" href="/style.css">
 </head>
-
 <body>
 
 <header>
     <h1>JDI | Judicial Data Intelligence</h1>
-    <p>Judicial Data Quality & Intelligent Reporting</p>
+    <p>Data Reliability, Statistical Intelligence
+       & Decision Support</p>
     <small>Independent portfolio prototype</small>
 </header>
 
 <nav>
     <a href="#upload">Data Upload</a>
-    <a href="#dashboard">Dashboard</a>
-    <a href="#quality">Data Quality</a>
-    <a href="#provenance">Data Provenance</a>
-    <a href="/docs" target="_blank" rel="noopener">API Docs</a>
+    <a href="#dashboard">Overview</a>
+    <a href="#reconciliation">Metric Validation</a>
+    <a href="#statistics">Statistical Analysis</a>
+    <a href="#missingness">Missingness</a>
+    <a href="#investigations">Investigations</a>
+    <a href="#provenance">Provenance</a>
+    <a href="/docs" target="_blank" rel="noopener">
+        API Docs
+    </a>
 </nav>
 
 <main>
 
 <section class="panel" id="upload">
-
-    <h2>Upload Court Activity Data</h2>
-
-docker compose ps
-
+    <h2>Data Ingestion</h2>
     <form id="upload-form">
 
         <label for="file">Select CSV or Excel File</label>
-
-        <input type="file"
-               id="file"
-               name="file"
-               accept=".csv,.tsv,.xlsx,.xls"
-               required>
+        <input type="file" id="file" name="file"
+               accept=".csv,.tsv,.xlsx,.xls" required>
 
         <small>
-            Required columns: county, month, filed, disposed.
+            Supports OCA court performance exports
+            and legacy monthly court activity data.
             Maximum file size: 10 MB.
         </small>
 
         <label for="data-source">Data Source</label>
-
-        <input type="text"
-               id="data-source"
-               name="source"
-               placeholder="Enter the actual data source"
-               maxlength="300"
+        <input type="text" id="data-source"
+               name="source" maxlength="300"
+               placeholder="Official data source URL"
                required>
 
         <button type="submit" id="upload-button">
             Upload & Run Pipeline
         </button>
-
     </form>
 
     <p id="upload-status" role="status"></p>
+</section>
 
+<section class="panel">
+    <h2>Dataset Selection</h2>
+    <label for="dataset">Available validation reports</label>
+    <select id="dataset"></select>
+    <p id="dashboard-status" role="status"></p>
 </section>
 
 <section id="dashboard">
-
-    <h2>Judicial Activity Dashboard</h2>
-
+    <h2>Data Reliability Overview</h2>
     <p id="source"></p>
 
     <div id="metrics">
 
         <div class="metric">
-            <span>Total Filed</span>
-            <strong id="total-filed">0</strong>
-        </div>
-
-        <div class="metric">
-            <span>Total Disposed</span>
-            <strong id="total-disposed">0</strong>
-        </div>
-
-        <div class="metric">
-            <span>Flagged Observations</span>
-            <strong id="total-flags">0</strong>
-        </div>
-
-        <div class="metric">
             <span>Total Records</span>
-            <strong id="total-records">0</strong>
+            <strong id="total-records">—</strong>
+        </div>
+
+        <div class="metric">
+            <span>Metric Completeness</span>
+            <strong id="completeness">—</strong>
+        </div>
+
+        <div class="metric">
+            <span>Conditional Coverage</span>
+            <strong id="coverage">—</strong>
+        </div>
+
+        <div class="metric">
+            <span>Benchmark Disagreements</span>
+            <strong id="disagreements">—</strong>
+        </div>
+
+        <div class="metric">
+            <span>Investigation Items</span>
+            <strong id="investigation-count">—</strong>
+        </div>
+
+        <div class="metric">
+            <span>High Priority</span>
+            <strong id="high-count">—</strong>
+        </div>
+
+    </div>
+</section>
+
+<section class="panel" id="reconciliation">
+    <h2>Metric Reconciliation</h2>
+
+    <p>
+        Compare published clearance rates with
+        independently calculated rates.
+    </p>
+
+    <div id="method-results"></div>
+
+    <h3>Reconciliation Status</h3>
+    <div id="reconciliation-status"></div>
+</section>
+
+<section class="panel" id="statistics">
+    <h2>Statistical Evidence</h2>
+
+    <div class="stat-grid">
+
+        <div class="metric">
+            <span>Statistical Test</span>
+            <strong id="test-name">—</strong>
+        </div>
+
+        <div class="metric">
+            <span>Paired Records</span>
+            <strong id="paired-records">—</strong>
+        </div>
+
+        <div class="metric">
+            <span>p-value</span>
+            <strong id="p-value">—</strong>
+        </div>
+
+        <div class="metric">
+            <span>Agreement Improvement</span>
+            <strong id="improvement">—</strong>
         </div>
 
     </div>
 
+    <p id="test-conclusion"></p>
+    <ul id="assumptions"></ul>
 </section>
 
-<section class="panel" id="quality">
+<section class="panel" id="missingness">
+    <h2>Missingness Analysis</h2>
 
-    <h2>Flagged Observations</h2>
+    <p id="missing-summary"></p>
+
+    <h3>Field-level Statistics</h3>
+    <div id="field-statistics"></div>
+
+    <h3>Missingness Patterns</h3>
+    <div id="missing-patterns"></div>
+</section>
+
+<section class="panel" id="investigations">
+
+    <h2>Investigation Queue</h2>
 
     <p>
-        Flags require investigation;
-        they do not establish errors.
+        Flags identify records requiring investigation.
+        They do not establish confirmed reporting errors.
     </p>
 
+    <div id="priority-chart"></div>
+
+    <label for="priority-filter">Investigation Priority</label>
+
+    <select id="priority-filter">
+        <option value="high">High priority</option>
+        <option value="medium">Medium priority</option>
+        <option value="review">Review required</option>
+        <option value="">All priorities</option>
+    </select>
+
+    <p id="queue-summary"></p>
+
+    <div class="table-scroll">
     <table>
         <thead>
             <tr>
-                <th>County</th>
-                <th>Month</th>
-                <th>Z-score</th>
+                <th>Court</th>
+                <th>AJR</th>
+                <th>Source Row</th>
+                <th>Published</th>
+                <th>Total-based</th>
+                <th>Component-based</th>
+                <th>Conditional</th>
+                <th>Priority</th>
+                <th>Reason</th>
+                <th>Recommended Action</th>
+                <th>Status</th>
             </tr>
         </thead>
-        <tbody id="flags"></tbody>
+        <tbody id="investigation-rows"></tbody>
     </table>
+    </div>
 
-</section>
-
-<section class="panel">
-
-    <h2>Case Activity</h2>
-
-    <table>
-        <thead>
-            <tr>
-                <th>County</th>
-                <th>Month</th>
-                <th>Filed</th>
-                <th>Disposed</th>
-            </tr>
-        </thead>
-        <tbody id="records"></tbody>
-    </table>
+    <button id="previous-page">Previous</button>
+    <button id="next-page">Next</button>
 
 </section>
 
 <section class="panel" id="provenance">
-
     <h2>Data Provenance</h2>
-
     <p id="filename"></p>
+    <p id="run-id"></p>
+    <p id="report-id"></p>
     <p id="timestamp"></p>
     <p id="version"></p>
     <p id="checksum"></p>
 
+    <h3>Analysis Limitations</h3>
+    <ul id="limitations"></ul>
 </section>
 
 </main>
@@ -156,6 +230,5 @@ docker compose ps
 </footer>
 
 <script src="/app.js"></script>
-
 </body>
 </html>

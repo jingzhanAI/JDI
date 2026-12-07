@@ -111,3 +111,78 @@ class QualityFlag(Base):
         default="pending"
     )
 
+
+
+# ==========================================
+# Statistical Intelligence Models
+# ==========================================
+
+class ValidationReport(Base):
+
+    __tablename__ = "validation_reports"
+
+    __table_args__ = (
+        UniqueConstraint(
+            "run_id", "validation_version",
+            "tolerance", "benchmark"
+        ),
+    )
+
+    id = Column(Integer, primary_key=True)
+
+    run_id = Column(
+        Integer,
+        ForeignKey("pipeline_runs.id"),
+        nullable=False,
+        index=True
+    )
+
+    validation_version = Column(String, nullable=False)
+    created_at = Column(String, nullable=False)
+
+    tolerance = Column(Float, nullable=False)
+    benchmark = Column(Float, nullable=False)
+
+    total_records = Column(Integer, nullable=False)
+
+    report_json = Column(JSON, nullable=False)
+
+
+class InvestigationItem(Base):
+
+    __tablename__ = "investigation_items"
+
+    __table_args__ = (
+        UniqueConstraint("report_id", "performance_id"),
+    )
+
+    id = Column(Integer, primary_key=True)
+
+    report_id = Column(
+        Integer,
+        ForeignKey("validation_reports.id"),
+        nullable=False,
+        index=True
+    )
+
+    performance_id = Column(
+        Integer,
+        ForeignKey("court_performance.id"),
+        nullable=False
+    )
+
+    priority = Column(String, nullable=False)
+    reason = Column(String, nullable=False)
+    recommended_action = Column(String, nullable=False)
+
+    evidence = Column(JSON, nullable=False)
+
+    review_status = Column(
+        String,
+        nullable=False,
+        default="pending"
+    )
+
+    reviewer = Column(String, nullable=True)
+    review_notes = Column(String, nullable=True)
+    reviewed_at = Column(String, nullable=True)
