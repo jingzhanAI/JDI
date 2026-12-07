@@ -159,61 +159,129 @@ def read_csv(path):
 # 4. Excel Reader
 # ==========================================
 
-def read_excel(path):
+
+def read_excel(
+    path,
+    sheet_name=0,
+    header_row=1,
+    start_col=1,
+    end_col=None,
+    end_row=None
+):
 
     import pandas as pd
 
-    extension = path.suffix.lower()
+    path = Path(path)
 
     engine = (
         "openpyxl"
-        if extension == ".xlsx"
+        if path.suffix.lower() == ".xlsx"
         else "xlrd"
     )
 
     df = pd.read_excel(
         path,
-        sheet_name=0,
+        sheet_name=sheet_name,
         engine=engine,
         header=None,
         dtype=object,
         keep_default_na=False
     )
 
-    df = df.dropna(how="all")
-
     if df.empty:
         raise ValueError("Empty Excel worksheet.")
 
-    columns = normalize_headers(
-        df.iloc[0].tolist()
-    )
+    if not 1 <= header_row <= len(df):
+        raise ValueError("Invalid header row.")
 
-    df = df.iloc[1:].copy()
-    df.columns = columns
+    if not 1 <= start_col <= len(df.columns):
+        raise ValueError("Invalid start column.")
 
-    print(f"Excel engine: {engine}")
-    print(f"Detected columns: {columns}")
-    print(f"Excel rows: {len(df)}")
+    if end_col is not None:
+        if not start_col <= end_col <= len(df.columns):
+            raise ValueError("Invalid end column.")
 
-    rows = df.to_dict(orient="records")
-    for index, row in zip(df.index, rows):
+    if end_row is not None:
+        if not header_row < end_row <= len(df):
+            raise ValueError("Invalid end row.")
+
+    df = df.iloc[
+        header_row - 1:end_row,
+        start_col - 1:end_col
+    ].copy()
+
+    headers = df.iloc[0].tolist()
+    data = df.iloc[1:].copy()
+
+    selected = []
+    columns = []
+    used = set()
+
+    for position, header in enumerate(headers):
+
+        values = data.iloc[:, position].tolist()
+
+        empty_column = all(
+            is_missing(v) for v in values
+        )
+
+        if is_missing(header) and empty_column:
+            continue
+
+        name = (
+            ""
+            if is_missing(header)
+            else normalize_column(header)
+        )
+
+        if not name:
+            name = (
+                f"unnamed_column_{start_col + position}"
+            )
+
+        if name in used:
+            raise ValueError(
+                f"Duplicate normalized column: {name}. "
+                "Select a single table region."
+            )
+
+        used.add(name)
+        selected.append(position)
+        columns.append(name)
+
+    if not columns:
+        raise ValueError("No usable columns found.")
+
+    data = data.iloc[:, selected].copy()
+    data.columns = columns
+
+    rows = []
+
+    for index, row in zip(
+        data.index,
+        data.to_dict(orient="records")
+    ):
+
+        if all(is_missing(v) for v in row.values()):
+            continue
+
         row["__source_row__"] = int(index) + 1
 
-    return [
-        row for row in rows
-        if any(
-            not is_missing(v)
-            for k, v in row.items() if k != "__source_row__"
-        )
-    ]
+        rows.append(row)
+
+    print(f"Worksheet: {sheet_name}")
+    print(f"Header row: {header_row}")
+    print(f"Detected columns: {columns}")
+    print(f"Excel records: {len(rows)}")
+
+    return rows
 
 
 # ==========================================
 # 5. Universal File Reader
 # ==========================================
 
-def read_data(path):
+def read_data(path, excel_options=None):
 
     path = Path(path)
     extension = path.suffix.lower()
@@ -234,7 +302,7 @@ def read_data(path):
         if extension in {".csv", ".tsv"}:
             return read_csv(path)
 
-        return read_excel(path)
+        return read_excel(path, **(excel_options or {}))
 
     except Exception as exc:
         raise ValueError(

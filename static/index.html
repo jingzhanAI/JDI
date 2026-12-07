@@ -5,7 +5,7 @@
     <meta name="viewport"
           content="width=device-width,initial-scale=1">
     <title>JDI | Judicial Data Intelligence</title>
-    <link rel="stylesheet" href="/style.css">
+    <link rel="stylesheet" href="/style.css?v=ee665056ce12">
 </head>
 <body>
 
@@ -20,7 +20,8 @@
     <a href="#upload">Data Upload</a>
     <a href="#dashboard">Overview</a>
     <a href="#reconciliation">Metric Validation</a>
-    <a href="#statistics">Statistical Analysis</a>
+    <a href="#metadata-dashboard">Metadata</a>
+    <a href="#adaptive-dashboard">Statistical Analysis</a>
     <a href="#missingness">Missingness</a>
     <a href="#investigations">Investigations</a>
     <a href="#provenance">Provenance</a>
@@ -66,11 +67,26 @@
     <p id="dashboard-status" role="status"></p>
 </section>
 
+<div id="analysis-workspace" hidden>
+
 <section id="dashboard">
     <h2>Data Reliability Overview</h2>
     <p id="source"></p>
+<p id="dataset-type"></p>
 
-    <div id="metrics">
+
+
+
+<section class="panel" id="metadata-dashboard">
+    <h2>Dataset Metadata Intelligence</h2>
+    <p>Select a dataset to view source metadata.</p>
+</section>
+
+<section class="panel" id="adaptive-dashboard">
+    <h2>Universal Statistical Intelligence</h2>
+    <p>Select a dataset to display statistical analysis.</p>
+</section>
+<div id="metrics">
 
         <div class="metric">
             <span>Total Records</span>
@@ -223,12 +239,16 @@
     <ul id="limitations"></ul>
 </section>
 
+</div><!-- analysis-workspace -->
+
 </main>
 
 <footer>
     JDI | Independent Judicial Data Intelligence Prototype
 </footer>
 
-<script src="/app.js"></script>
+<script src="/adaptive.js?v=b1fb700984b4"></script>
+<script src="/metadata.js?v=e8825b6cd219"></script>
+<script src="/app.js?v=c7cd7ebf7c1b"></script>
 </body>
 </html>

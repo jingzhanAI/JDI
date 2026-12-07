@@ -13,7 +13,7 @@ YEAR_PATTERN = re.compile(
 )
 
 
-def extract_metadata(source_url, page, schema=None):
+def extract_base_metadata(source_url, page, schema=None):
 
     title = page.get("title", "")
     text = page.get("text", "")
@@ -79,3 +79,32 @@ def extract_from_url(source_url, schema=None):
         page,
         schema,
     )
+
+
+from metadata.identification import identify_source
+from metadata.content import extract_content
+
+
+def extract_metadata(source_url, page, schema=None):
+
+    metadata = extract_base_metadata(
+        source_url,
+        page,
+        schema
+    )
+
+    identity = identify_source(
+        source_url,
+        metadata.get("page_title")
+    )
+
+    content = extract_content(
+        page.get("text", "")
+    )
+
+    metadata.update(identity)
+    metadata.update(content)
+
+    metadata["metadata_version"] = "2.0.0"
+
+    return metadata

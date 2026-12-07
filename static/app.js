@@ -175,7 +175,7 @@ function renderBar(target, label, value, total, color) {
     target.append(wrapper);
 }
 
-function renderReport(data, metadata) {
+function renderPerformanceReport(data, metadata) {
     const report = data.report;
     const missing = report.missingness;
     const rec = report.reconciliation;
@@ -264,6 +264,79 @@ function renderReport(data, metadata) {
     renderList("limitations", report.limitations);
 }
 
+
+function renderReport(data, metadata) {
+    renderMetadata(data.run_id);
+
+    const report = data.report;
+
+    const datasetType =
+        data.report_type ||
+        metadata.dataset_type ||
+        "court_performance";
+
+    const isPerformance =
+        datasetType === "court_performance";
+
+    const performanceIds = [
+        "metrics",
+        "method-results",
+        "reconciliation-status",
+        "test-name",
+        "field-statistics",
+        "missing-patterns",
+        "priority-chart",
+        "investigations"
+    ];
+
+    const sections = new Set();
+
+    for (const id of performanceIds) {
+        const node = document.getElementById(id);
+
+        if (!node) continue;
+
+        const section = node.closest(".panel") || node;
+
+        // Never hide the upload or dataset selector.
+        if (
+            section.querySelector("#upload-form") ||
+            section.querySelector("#dataset") ||
+            section.querySelector("#source")
+        ) {
+            continue;
+        }
+
+        sections.add(section);
+    }
+
+    for (const section of sections) {
+        section.hidden = !isPerformance;
+    }
+
+    setText("source", "Source: " + metadata.source);
+    setText("filename", "Filename: " + metadata.filename);
+    setText("run-id", "Pipeline run: " + data.run_id);
+    setText("report-id", "Validation report: " + data.report_id);
+    setText("timestamp", "Report created: " + data.created_at);
+    setText("version", "Validation version: " +
+        report.validation_version);
+    setText("checksum", "SHA-256: " + metadata.checksum);
+
+    setText("dataset-type", "Dataset type: " + datasetType);
+
+    renderAdaptiveReport(data, {
+        ...metadata,
+        dataset_type: datasetType
+    });
+
+    if (isPerformance) {
+        renderPerformanceReport(data, metadata);
+    } else {
+        renderList("limitations", report.limitations || []);
+    }
+}
+
 async function loadInvestigations() {
     if (selectedReport == null) return;
 
@@ -325,7 +398,46 @@ async function loadInvestigations() {
     }
 }
 
+function resetDashboard() {
+    ++reportRequest;
+    ++queueRequest;
+
+    selectedReport = null;
+    offset = 0;
+
+    $("dataset").value = "";
+
+    const workspace = $("analysis-workspace");
+    workspace.hidden = true;
+
+    $("investigation-rows").replaceChildren();
+
+    const metadataPanel = $("metadata-dashboard");
+
+    if (metadataPanel) {
+        metadataPanel.dataset.runId = "";
+    }
+
+    $("dashboard-status").className = "";
+
+    setText(
+        "dashboard-status",
+        "Select an existing dataset or upload a new file to begin analysis."
+    );
+}
+
+function showDashboard() {
+    $("analysis-workspace").hidden = false;
+}
+
 async function loadReport(reportId) {
+    if (reportId === null || reportId === "") {
+        resetDashboard();
+        return true;
+    }
+
+    $("analysis-workspace").hidden = true;
+
     const request = ++reportRequest;
     ++queueRequest;
     selectedReport = Number(reportId);
@@ -348,11 +460,16 @@ async function loadReport(reportId) {
         );
 
         renderReport(data, metadata);
+        showDashboard();
 
         $("dashboard-status").className = "success";
         setText("dashboard-status", "Validation report loaded.");
 
-        await loadInvestigations();
+        if (data.report_type === "court_performance" ||
+            (!data.report_type && data.report.reconciliation)) {
+            await loadInvestigations();
+        }
+
         return true;
 
     } catch (error) {
@@ -371,12 +488,19 @@ async function load(preferredReport = null) {
         const selector = $("dataset");
         selector.replaceChildren();
 
+        const placeholder = document.createElement("option");
+        placeholder.value = "";
+        placeholder.textContent = "-- Select a dataset --";
+        placeholder.selected = true;
+
+        selector.append(placeholder);
+
         for (const report of reports) {
             const option = document.createElement("option");
             option.value = report.report_id;
 
             option.textContent =
-                `${report.filename} | Run ${report.run_id} | ` +
+                `${report.filename} | ${report.dataset_type || "historical"} | Run ${report.run_id} | ` +
                 `${report.total_records} records | ` +
                 `${report.created_at}`;
 
@@ -384,18 +508,29 @@ async function load(preferredReport = null) {
         }
 
         if (!reports.length) {
-            setText("dashboard-status",
-                "No OCA validation reports available.");
+            resetDashboard();
+
+            setText(
+                "dashboard-status",
+                "No validation reports available. Upload a dataset to begin."
+            );
+
             return true;
         }
 
-        const chosen = reports.find(
-            r => r.report_id === preferredReport
-        ) || reports[0];
+        if (preferredReport !== null) {
+            const chosen = reports.find(
+                r => Number(r.report_id) === Number(preferredReport)
+            );
 
-        selector.value = chosen.report_id;
+            if (chosen) {
+                selector.value = String(chosen.report_id);
+                return await loadReport(chosen.report_id);
+            }
+        }
 
-        return await loadReport(chosen.report_id);
+        resetDashboard();
+        return true;
 
     } catch (error) {
         $("dashboard-status").className = "error";
@@ -445,10 +580,14 @@ $("upload-form").addEventListener("submit", async event => {
 
         status.textContent = result.message;
 
+        if (result.report_id == null) {
+            status.textContent +=
+                " No statistical report is available.";
+            return;
+        }
+
         const refreshed = await load(
-            result.status === "duplicate"
-                ? selectedReport
-                : null
+            Number(result.report_id)
         );
 
         if (!refreshed) {
