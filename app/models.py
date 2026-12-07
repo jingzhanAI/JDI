@@ -38,7 +38,7 @@ class Anomaly(Base):
 # OCA Court Performance Models
 # ==========================================
 
-from sqlalchemy import JSON, Date, UniqueConstraint
+from sqlalchemy import JSON, Date, UniqueConstraint, CheckConstraint
 
 
 class CourtPerformance(Base):
@@ -133,8 +133,11 @@ class ValidationReport(Base):
 
     __table_args__ = (
         UniqueConstraint(
-            "run_id", "validation_version",
-            "tolerance", "benchmark"
+            "run_id",
+            "report_type",
+            "validation_version",
+            "configuration_hash",
+            name="uq_validation_report_configuration"
         ),
     )
 
@@ -150,8 +153,15 @@ class ValidationReport(Base):
     validation_version = Column(String, nullable=False)
     created_at = Column(String, nullable=False)
 
-    tolerance = Column(Float, nullable=False)
-    benchmark = Column(Float, nullable=False)
+    report_type = Column(String, nullable=False)
+
+    configuration_hash = Column(
+        String(64),
+        nullable=False
+    )
+
+    tolerance = Column(Float, nullable=True)
+    benchmark = Column(Float, nullable=True)
 
     total_records = Column(Integer, nullable=False)
 
@@ -164,6 +174,18 @@ class InvestigationItem(Base):
 
     __table_args__ = (
         UniqueConstraint("report_id", "performance_id"),
+
+        UniqueConstraint(
+            "report_id", "raw_record_id",
+            name="uq_investigation_raw_record"
+        ),
+
+        CheckConstraint(
+            "(performance_id IS NOT NULL AND raw_record_id IS NULL)"
+            " OR "
+            "(performance_id IS NULL AND raw_record_id IS NOT NULL)",
+            name="ck_investigation_single_target"
+        ),
     )
 
     id = Column(Integer, primary_key=True)
@@ -178,7 +200,16 @@ class InvestigationItem(Base):
     performance_id = Column(
         Integer,
         ForeignKey("court_performance.id"),
-        nullable=False
+        nullable=True
+    )
+
+    raw_record_id = Column(
+        Integer,
+        ForeignKey(
+            "raw_dataset_records.id",
+            name="fk_investigation_raw_record"
+        ),
+        nullable=True
     )
 
     priority = Column(String, nullable=False)

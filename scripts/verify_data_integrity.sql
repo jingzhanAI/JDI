@@ -33,13 +33,13 @@ FROM anomalies t
 UNION ALL
 
 SELECT 'validation_reports', COUNT(*),
-       md5(string_agg(to_jsonb(t)::text, ',' ORDER BY id))
+       md5(string_agg((to_jsonb(t) - 'report_type' - 'configuration_hash')::text, ',' ORDER BY id))
 FROM validation_reports t
 
 UNION ALL
 
 SELECT 'investigation_items', COUNT(*),
-       md5(string_agg(to_jsonb(t)::text, ',' ORDER BY id))
+       md5(string_agg((to_jsonb(t) - 'raw_record_id')::text, ',' ORDER BY id))
 FROM investigation_items t
 
 ORDER BY table_name;

@@ -10,6 +10,12 @@ from pipeline.validation import validate_dataset
 from intelligence.prioritization import prioritize_records
 
 
+from intelligence.configuration import (
+    configuration_hash,
+    performance_configuration
+)
+
+
 VALIDATION_VERSION = "1.0.0"
 
 
@@ -20,13 +26,20 @@ def persist_validation(
     benchmark=0.90
 ):
 
+    config = performance_configuration(
+        tolerance=tolerance,
+        benchmark=benchmark
+    )
+
+    digest = configuration_hash(config)
+
     existing = (
         db.query(ValidationReport)
         .filter_by(
             run_id=run_id,
             validation_version=VALIDATION_VERSION,
-            tolerance=tolerance,
-            benchmark=benchmark
+            report_type="court_performance",
+            configuration_hash=digest
         )
         .first()
     )
@@ -78,6 +91,8 @@ def persist_validation(
     validation = ValidationReport(
         run_id=run_id,
         validation_version=report["validation_version"],
+        report_type="court_performance",
+        configuration_hash=digest,
         created_at=datetime.now(
             timezone.utc
         ).isoformat(),
