@@ -491,7 +491,6 @@ def ingest(path, source):
     print("Detected schema: Monthly Court Activity")
     rows = validate(raw_rows)
 
-    Base.metadata.create_all(engine)
 
     anomaly_count = 0
 

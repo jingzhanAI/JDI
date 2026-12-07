@@ -6,7 +6,8 @@ from fastapi import FastAPI, File, Form, UploadFile, HTTPException
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 
-from app.database import Base, engine, SessionLocal
+from app.database import SessionLocal
+from app.schema_guard import verify_database_revision
 from app.models import Activity, Anomaly, PipelineRun
 from pipeline.ingest import ingest
 from app.routes.intelligence import router as intelligence_router
@@ -16,7 +17,7 @@ MAX_FILE_SIZE = 10 * 1024 * 1024
 
 @asynccontextmanager
 async def lifespan(app):
-    Base.metadata.create_all(engine)
+    verify_database_revision()
     yield
 
 

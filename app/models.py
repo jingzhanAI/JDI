@@ -8,6 +8,16 @@ class PipelineRun(Base):
     checksum = Column(String, unique=True, nullable=False)
     code_version = Column(String, nullable=False)
     ingested_at = Column(String, nullable=False)
+
+    dataset_type = Column(
+        String, nullable=True
+    )
+
+    schema_id = Column(
+        Integer,
+        ForeignKey("schema_registry.id", name="fk_pipeline_runs_schema_id"),
+        nullable=True
+    )
 class Activity(Base):
     __tablename__ = "court_activity"
     id = Column(Integer, primary_key=True)
@@ -186,3 +196,201 @@ class InvestigationItem(Base):
     reviewer = Column(String, nullable=True)
     review_notes = Column(String, nullable=True)
     reviewed_at = Column(String, nullable=True)
+
+
+# ==========================================
+# Multi-Schema Intelligence Models
+# ==========================================
+
+from sqlalchemy import CheckConstraint, Boolean
+from sqlalchemy.dialects.postgresql import JSONB
+
+
+JSON_DOCUMENT = JSON().with_variant(
+    JSONB(), "postgresql"
+)
+
+
+class SchemaRegistry(Base):
+
+    __tablename__ = "schema_registry"
+
+    __table_args__ = (
+        UniqueConstraint(
+            "schema_fingerprint",
+            "schema_version"
+        ),
+    )
+
+    id = Column(Integer, primary_key=True)
+
+    dataset_type = Column(
+        String, nullable=False, index=True
+    )
+
+    schema_version = Column(
+        String, nullable=False
+    )
+
+    schema_fingerprint = Column(
+        String(64), nullable=False
+    )
+
+    schema_status = Column(
+        String, nullable=False
+    )
+
+    target_table = Column(
+        String, nullable=False
+    )
+
+    column_count = Column(
+        Integer, nullable=False
+    )
+
+    columns_json = Column(
+        JSON_DOCUMENT, nullable=False
+    )
+
+    analytics_json = Column(
+        JSON_DOCUMENT, nullable=False
+    )
+
+    created_at = Column(
+        String, nullable=False
+    )
+
+
+class SourceMetadata(Base):
+
+    __tablename__ = "source_metadata"
+
+    id = Column(Integer, primary_key=True)
+
+    run_id = Column(
+        Integer,
+        ForeignKey("pipeline_runs.id"),
+        nullable=False,
+        index=True
+    )
+
+    source_url = Column(
+        String, nullable=False
+    )
+
+    page_title = Column(
+        String, nullable=True
+    )
+
+    fiscal_year = Column(
+        Integer, nullable=True
+    )
+
+    content_sha256 = Column(
+        String(64), nullable=True
+    )
+
+    extraction_method = Column(
+        String, nullable=False
+    )
+
+    extraction_version = Column(
+        String, nullable=False
+    )
+
+    extracted_at = Column(
+        String, nullable=False
+    )
+
+    verification_status = Column(
+        String,
+        nullable=False,
+        default="pending_review"
+    )
+
+    metadata_json = Column(
+        JSON_DOCUMENT, nullable=False
+    )
+
+
+class RawDatasetRecord(Base):
+
+    __tablename__ = "raw_dataset_records"
+
+    __table_args__ = (
+        UniqueConstraint("run_id", "source_row"),
+    )
+
+    id = Column(Integer, primary_key=True)
+
+    run_id = Column(
+        Integer,
+        ForeignKey("pipeline_runs.id"),
+        nullable=False,
+        index=True
+    )
+
+    source_row = Column(
+        Integer, nullable=False
+    )
+
+    raw_record = Column(
+        JSON_DOCUMENT, nullable=False
+    )
+
+
+class CourtCaseAging(Base):
+
+    __tablename__ = "court_case_aging"
+
+    __table_args__ = (
+        UniqueConstraint(
+            "raw_record_id",
+            "source_column"
+        ),
+        CheckConstraint(
+            "case_count >= 0",
+            name="ck_case_aging_nonnegative"
+        ),
+    )
+
+    id = Column(Integer, primary_key=True)
+
+    raw_record_id = Column(
+        Integer,
+        ForeignKey("raw_dataset_records.id"),
+        nullable=False,
+        index=True
+    )
+
+    county_name = Column(
+        String, nullable=True, index=True
+    )
+
+    court_name = Column(
+        String, nullable=True
+    )
+
+    case_type = Column(
+        String, nullable=False
+    )
+
+    case_status = Column(
+        String, nullable=False
+    )
+
+    age_bucket = Column(
+        String, nullable=False
+    )
+
+    case_count = Column(
+        Integer, nullable=True
+    )
+
+    is_total = Column(
+        Boolean, nullable=False
+    )
+
+    source_column = Column(
+        String, nullable=False
+    )

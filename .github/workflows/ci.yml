@@ -57,6 +57,14 @@ jobs:
             --retry-delay 2 \
             http://localhost:8000/api/health
 
+      - name: Verify database migration revision
+        run: |
+          docker compose exec -T app alembic current
+
+      - name: Verify database schema consistency
+        run: |
+          docker compose exec -T app alembic check
+
       - name: Run container tests
         run: |
           docker compose exec -T app \

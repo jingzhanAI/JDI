@@ -8,7 +8,7 @@ from intelligence.persistence import persist_validation
 
 def ingest_oca(path, source, digest, raw_rows):
 
-    from app.database import Base, engine, SessionLocal
+    from app.database import SessionLocal
     from app.models import (
         PipelineRun,
         CourtPerformance,
@@ -24,7 +24,6 @@ def ingest_oca(path, source, digest, raw_rows):
 
     duplicate_flags = check_duplicates(records)
 
-    Base.metadata.create_all(engine)
 
     flag_count = 0
 
